@@ -84,7 +84,7 @@ mysql -u root -p < sql/01_schema.sql
 mysql -u root -p < sql/02_seed.sql
 ```
 
-> 当前两个 SQL 脚本仅为骨架占位（已创建 `homecare` 库），建表语句与种子数据由成员按 [docs/表清单.md](docs/表清单.md) 补充。
+> `sql/01_schema.sql` 已按报告第 5 章表 5-3—表 5-27 完成 25 张表建表（326 列，含注释、索引、唯一约束与物理外键；2 处字段长度勘误见脚本头部说明），可重复执行；`sql/02_seed.sql` 仍为占位，字典、角色与演示数据由成员按 [docs/表清单.md](docs/表清单.md) 分工补充。
 
 ### 2. 后端
 
