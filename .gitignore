@@ -1,0 +1,31 @@
+# ---------- Java / Maven ----------
+backend/target/
+*.class
+*.jar
+*.war
+*.log
+
+# ---------- Node / Vite ----------
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# ---------- IDE ----------
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# ---------- OS ----------
+.DS_Store
+Thumbs.db
+
+# ---------- 本地环境与敏感配置 ----------
+.env.local
+.env.*.local
+*.local.yml

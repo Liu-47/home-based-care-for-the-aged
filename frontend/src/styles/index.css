@@ -1,0 +1,4 @@
+/* 样式入口：顺序不可调换（变量 → Element Plus 映射 → 基础样式） */
+@import './tokens.css';
+@import './element-plus.css';
+@import './base.css';

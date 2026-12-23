@@ -1,0 +1,65 @@
+/* ============================================================
+ * 全局主题变量（组长维护）——三端共用的唯一设计语言来源
+ * 规则：成员页面只引用 var(--hc-*)，禁止在页面中写死颜色值。
+ * ============================================================ */
+:root {
+  --hc-font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+
+  /* ---------- 品牌与语义色 ---------- */
+  --hc-color-primary: #2f6fdf;
+  --hc-color-primary-soft: #e8f0fe;
+  --hc-color-success: #1f9d55;
+  --hc-color-success-soft: #e6f6ee;
+  --hc-color-warning: #b86e00;
+  --hc-color-warning-soft: #fff4e0;
+  --hc-color-danger: #d64545;
+  --hc-color-danger-soft: #fdeaea;
+  --hc-color-info: #5b6b82;
+  --hc-color-info-soft: #eef2f7;
+
+  /* ---------- 背景与文字 ---------- */
+  --hc-color-bg-page: #f4f6fa;
+  --hc-color-bg-card: #ffffff;
+  --hc-color-bg-header: #ffffff;
+  --hc-color-bg-sider: #1f2d3d;
+  --hc-color-text-primary: #1f2a37;
+  --hc-color-text-secondary: #5b6b82;
+  --hc-color-text-placeholder: #8a97a8;
+  --hc-color-text-inverse: #ffffff;
+  --hc-color-border: #dce3ec;
+
+  /* ---------- 圆角 ---------- */
+  --hc-radius-sm: 6px;
+  --hc-radius-md: 10px;
+  --hc-radius-lg: 16px;
+  --hc-radius-pill: 999px;
+
+  /* ---------- 间距 ---------- */
+  --hc-space-1: 4px;
+  --hc-space-2: 8px;
+  --hc-space-3: 12px;
+  --hc-space-4: 16px;
+  --hc-space-5: 24px;
+  --hc-space-6: 32px;
+
+  /* ---------- 字号（PC 默认阶梯；移动端由 base.css 覆盖） ---------- */
+  --hc-font-size-xs: 12px;
+  --hc-font-size-sm: 14px;
+  --hc-font-size-base: 16px;
+  --hc-font-size-lg: 18px;
+  --hc-font-size-xl: 20px;
+  --hc-font-size-title: 22px;
+
+  /* ---------- 控件与适老 ---------- */
+  --hc-btn-height: 40px;
+  --hc-touch-min: 48px;
+
+  /* ---------- 布局尺寸 ---------- */
+  --hc-header-height: 56px;
+  --hc-sider-width: 220px;
+  --hc-tabbar-height: 60px;
+
+  /* ---------- 阴影 ---------- */
+  --hc-shadow-card: 0 2px 12px rgba(31, 42, 55, 0.06);
+  --hc-shadow-header: 0 1px 4px rgba(31, 42, 55, 0.08);
+}

@@ -1,0 +1,44 @@
+/* ============================================================
+ * Element Plus 主题映射（组长维护）
+ * 把 Element Plus 的 CSS 变量统一映射到 tokens.css 的 --hc-* 变量，
+ * 三端页面不需要也不应该再覆盖 Element Plus 原生色值。
+ * ============================================================ */
+:root {
+  --el-font-family: var(--hc-font-family);
+  --el-font-size-base: var(--hc-font-size-sm);
+
+  --el-color-primary: var(--hc-color-primary);
+  --el-color-primary-light-3: #6b95ea;
+  --el-color-primary-light-5: #97b4f0;
+  --el-color-primary-light-7: #c3d3f7;
+  --el-color-primary-light-8: #d9e4fa;
+  --el-color-primary-light-9: #eaf1fd;
+  --el-color-primary-dark-2: #2659b2;
+  --el-color-success: var(--hc-color-success);
+  --el-color-warning: var(--hc-color-warning);
+  --el-color-danger: var(--hc-color-danger);
+  --el-color-error: var(--hc-color-danger);
+  --el-color-info: var(--hc-color-info);
+
+  --el-border-radius-base: var(--hc-radius-sm);
+  --el-border-radius-small: var(--hc-radius-sm);
+  --el-border-radius-round: var(--hc-radius-pill);
+
+  --el-text-color-primary: var(--hc-color-text-primary);
+  --el-text-color-regular: var(--hc-color-text-primary);
+  --el-text-color-secondary: var(--hc-color-text-secondary);
+  --el-text-color-placeholder: var(--hc-color-text-placeholder);
+  --el-border-color: var(--hc-color-border);
+  --el-border-color-light: var(--hc-color-border);
+  --el-bg-color-page: var(--hc-color-bg-page);
+  --el-bg-color: var(--hc-color-bg-card);
+}
+
+/* 公共弹窗外观（HcDialog 使用） */
+.hc-dialog {
+  border-radius: var(--hc-radius-lg);
+}
+
+.hc-dialog .el-dialog__header {
+  padding-bottom: var(--hc-space-3);
+}

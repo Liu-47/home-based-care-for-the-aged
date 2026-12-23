@@ -1,0 +1,129 @@
+/* ============================================================
+ * 全局基础样式与内容区工具类（组长维护）
+ * ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--hc-font-family);
+  font-size: var(--hc-font-size-base);
+  color: var(--hc-color-text-primary);
+  background: var(--hc-color-bg-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding-left: 1.2em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+code {
+  padding: 1px 6px;
+  border-radius: var(--hc-radius-sm);
+  background: var(--hc-color-info-soft);
+  color: var(--hc-color-text-primary);
+  font-size: 0.92em;
+}
+
+/* ---------- 内容区通用工具类：三端页面直接使用 ---------- */
+.hc-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hc-space-4);
+}
+
+.hc-page__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--hc-space-4);
+}
+
+.hc-page__title {
+  font-size: var(--hc-font-size-title);
+  font-weight: 600;
+}
+
+.hc-muted {
+  color: var(--hc-color-text-secondary);
+  line-height: 1.7;
+}
+
+.hc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hc-space-3);
+  margin-top: var(--hc-space-3);
+}
+
+.hc-list {
+  margin-top: var(--hc-space-2);
+  line-height: 1.9;
+  color: var(--hc-color-text-secondary);
+}
+
+.hc-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--hc-space-4);
+  margin-bottom: var(--hc-space-4);
+}
+
+.hc-mt-3 {
+  margin-top: var(--hc-space-3);
+}
+
+/* ---------- 移动端 H5 字号阶梯（S1 / S2 共用） ----------
+ * 默认即按适老基线：正文 18px、按钮 ≥48px；
+ * .hc-elder 为长者大字版（20px 起），.hc-elder-xl 为超大字体（24px）。 */
+.hc-mobile-shell {
+  --hc-font-size-sm: 16px;
+  --hc-font-size-base: 18px;
+  --hc-font-size-lg: 20px;
+  --hc-font-size-xl: 24px;
+  --hc-font-size-title: 24px;
+  --hc-btn-height: var(--hc-touch-min);
+}
+
+.hc-mobile-shell.hc-elder {
+  --hc-font-size-sm: 18px;
+  --hc-font-size-base: 20px;
+  --hc-font-size-lg: 22px;
+  --hc-font-size-xl: 26px;
+  --hc-font-size-title: 26px;
+  --hc-btn-height: 52px;
+}
+
+.hc-mobile-shell.hc-elder-xl {
+  --hc-font-size-sm: 20px;
+  --hc-font-size-base: 24px;
+  --hc-font-size-lg: 26px;
+  --hc-font-size-xl: 30px;
+  --hc-font-size-title: 30px;
+  --hc-btn-height: 60px;
+}
