@@ -6,9 +6,11 @@ import './styles/index.css'
 import App from './App.vue'
 import router from './router'
 import HcComponents from './components'
+import { permission } from './directives/permission'
 
 const app = createApp(App)
 app.use(ElementPlus, { locale: zhCn })
 app.use(HcComponents)
+app.directive('permission', permission)
 app.use(router)
 app.mount('#app')

@@ -1,17 +1,110 @@
 <script setup>
-import { useRouter } from 'vue-router'
+import { onBeforeUnmount, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { login, sendCode } from '@/api/common/auth'
+import { setAuth } from '@/utils/auth'
 
+const route = useRoute()
 const router = useRouter()
 
-const entries = [
-  { role: 's1', title: 'S1 服务申请与档案端', desc: '长者 / 家属 · 移动端 H5（适老大字版）', tag: '成员A 负责' },
-  { role: 's2', title: 'S2 服务履约端', desc: '护工 / 服务人员 · 移动端 H5（大字单手）', tag: '成员B 负责' },
-  { role: 's3', title: 'S3 运营与监管端', desc: '社区 / 街道 / 机构 / 财务 · PC 后台', tag: '成员C 负责' },
+const form = reactive({ phone: '', code: '' })
+const sending = ref(false)
+const submitting = ref(false)
+const countdown = ref(0)
+const mockCode = ref('')
+let timer = null
+
+const demoAccounts = [
+  { phone: '13900009001', label: '长者（S1）' },
+  { phone: '13900009002', label: '家属（S1）' },
+  { phone: '13900009003', label: '护工（S2）' },
+  { phone: '13900009004', label: '调度员（S3）' },
+  { phone: '13900009005', label: '机构管理员·晴川（S3）' },
+  { phone: '13900009006', label: '社区专员（S3）' },
+  { phone: '13900009007', label: '财务（S3）' },
+  { phone: '13900009008', label: '监管（S3）' },
+  { phone: '13900009009', label: '运维（S3）' },
+  { phone: '13900009010', label: '机构管理员·青禾（S3）' },
 ]
 
-function enter(role) {
-  localStorage.setItem('hc_role', role)
-  router.push(`/${role}`)
+function validatePhone() {
+  if (!/^1\d{10}$/.test(form.phone)) {
+    ElMessage.warning('请输入 11 位手机号')
+    return false
+  }
+  return true
+}
+
+function startCountdown() {
+  countdown.value = 60
+  timer = setInterval(() => {
+    countdown.value -= 1
+    if (countdown.value <= 0) {
+      clearInterval(timer)
+      timer = null
+      countdown.value = 0
+    }
+  }, 1000)
+}
+
+onBeforeUnmount(() => {
+  if (timer) {
+    clearInterval(timer)
+  }
+})
+
+function pickDemo(item) {
+  form.phone = item.phone
+  form.code = ''
+  mockCode.value = ''
+}
+
+async function handleSendCode() {
+  if (sending.value || countdown.value > 0 || !validatePhone()) {
+    return
+  }
+  sending.value = true
+  try {
+    const data = await sendCode(form.phone)
+    startCountdown()
+    if (data && data.mockCode) {
+      mockCode.value = data.mockCode
+      form.code = data.mockCode
+      ElMessage.success('演示环境验证码已自动填入')
+    } else {
+      ElMessage.success('验证码已发送，请注意查收')
+    }
+  } catch (e) {
+    // 错误提示已由 request 拦截器统一弹出
+  } finally {
+    sending.value = false
+  }
+}
+
+async function handleLogin() {
+  if (submitting.value || !validatePhone()) {
+    return
+  }
+  if (!form.code) {
+    ElMessage.warning('请输入验证码')
+    return
+  }
+  submitting.value = true
+  try {
+    const data = await login({ phone: form.phone, code: form.code })
+    setAuth({ token: data.token, user: data.user, permissions: data.permissions })
+    ElMessage.success(`欢迎，${data.user.name}`)
+    const redirect = route.query.redirect
+    const target = typeof redirect === 'string' && redirect.startsWith('/') && redirect !== '/login'
+      ? redirect
+      : `/${data.user.end}`
+    router.replace(target)
+  } catch (e) {
+    // 错误提示已由 request 拦截器统一弹出
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -20,17 +113,67 @@ function enter(role) {
     <div class="hc-login__panel">
       <div class="hc-login__brand">居家养老管理系统</div>
       <p class="hc-login__desc">
-        项目框架演示入口：选择一个端进入对应布局的样板页，用于确认三端视图、主题样式与公共组件。
-        本页为占位登录（localStorage 记录角色），正式 JWT 登录鉴权由组长接入后替换。
+        手机号 + 验证码登录，按账号角色自动进入对应端：长者 / 家属进入 S1，护工进入 S2，社区 / 机构 / 财务 / 监管 / 运维进入 S3。
       </p>
 
-      <div class="hc-login__cards">
-        <button v-for="item in entries" :key="item.role" type="button" class="hc-login__card" @click="enter(item.role)">
-          <span class="hc-login__role">{{ item.title }}</span>
-          <span class="hc-login__sub">{{ item.desc }}</span>
-          <span class="hc-login__tag">{{ item.tag }}</span>
-        </button>
-      </div>
+      <form class="hc-login__form" @submit.prevent="handleLogin">
+        <HcFormItem label="手机号" required>
+          <el-input
+            v-model.trim="form.phone"
+            class="hc-login__input"
+            maxlength="11"
+            inputmode="numeric"
+            autocomplete="tel"
+            placeholder="请输入 11 位手机号"
+          />
+        </HcFormItem>
+        <HcFormItem label="验证码" required>
+          <div class="hc-login__code-row">
+            <el-input
+              v-model.trim="form.code"
+              class="hc-login__input hc-login__code-input"
+              maxlength="6"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              placeholder="6 位验证码"
+            />
+            <HcButton
+              class="hc-login__code-btn"
+              type="default"
+              plain
+              :disabled="sending || countdown > 0"
+              @click="handleSendCode"
+            >
+              {{ countdown > 0 ? `${countdown}s 后重发` : '获取验证码' }}
+            </HcButton>
+          </div>
+        </HcFormItem>
+
+        <p v-if="mockCode" class="hc-login__mock">演示环境验证码：{{ mockCode }}（已自动填入，5 分钟内有效）</p>
+
+        <div class="hc-login__actions">
+          <HcButton type="primary" block :disabled="submitting" @click="handleLogin">
+            {{ submitting ? '登录中…' : '登录' }}
+          </HcButton>
+        </div>
+      </form>
+
+      <details class="hc-login__demo">
+        <summary>演示账号（点击填入手机号，详见 sql/README.md）</summary>
+        <div class="hc-login__demo-list">
+          <button
+            v-for="item in demoAccounts"
+            :key="item.phone"
+            type="button"
+            class="hc-login__demo-item"
+            :class="{ 'is-active': form.phone === item.phone }"
+            @click="pickDemo(item)"
+          >
+            <span class="hc-login__demo-role">{{ item.label }}</span>
+            <span class="hc-login__demo-phone">{{ item.phone }}</span>
+          </button>
+        </div>
+      </details>
     </div>
   </div>
 </template>
@@ -41,14 +184,16 @@ function enter(role) {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: var(--hc-space-5);
+  padding: var(--hc-space-5) var(--hc-space-4);
   background: var(--hc-color-bg-page);
+  color: var(--hc-color-text-primary);
+  font-size: var(--hc-font-size-lg);
 }
 
 .hc-login__panel {
   width: 100%;
-  max-width: 960px;
-  padding: var(--hc-space-6);
+  max-width: 480px;
+  padding: var(--hc-space-6) var(--hc-space-5);
   border-radius: var(--hc-radius-lg);
   background: var(--hc-color-bg-card);
   box-shadow: var(--hc-shadow-card);
@@ -63,55 +208,106 @@ function enter(role) {
 .hc-login__desc {
   margin-top: var(--hc-space-2);
   color: var(--hc-color-text-secondary);
+  font-size: var(--hc-font-size-base);
   line-height: 1.7;
 }
 
-.hc-login__cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--hc-space-4);
+.hc-login__form {
   margin-top: var(--hc-space-5);
 }
 
-.hc-login__card {
+.hc-login__input :deep(.el-input__wrapper) {
+  min-height: var(--hc-touch-min);
+  padding: 0 var(--hc-space-4);
+  border-radius: var(--hc-radius-md);
+}
+
+.hc-login__input :deep(.el-input__inner) {
+  height: var(--hc-touch-min);
+  font-size: var(--hc-font-size-lg);
+}
+
+.hc-login__code-row {
+  display: flex;
+  gap: var(--hc-space-3);
+}
+
+.hc-login__code-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.hc-login__code-btn {
+  flex: none;
+  min-width: 136px;
+  min-height: var(--hc-touch-min);
+  font-size: var(--hc-font-size-base);
+}
+
+.hc-login__mock {
+  margin: calc(var(--hc-space-2) * -1) 0 var(--hc-space-3);
+  padding: var(--hc-space-2) var(--hc-space-3);
+  border-radius: var(--hc-radius-md);
+  background: var(--hc-color-success-soft);
+  color: var(--hc-color-success);
+  font-size: var(--hc-font-size-base);
+}
+
+.hc-login__actions :deep(.hc-btn) {
+  min-height: var(--hc-touch-min);
+  font-size: var(--hc-font-size-lg);
+}
+
+.hc-login__demo {
+  margin-top: var(--hc-space-5);
+  padding-top: var(--hc-space-4);
+  border-top: 1px solid var(--hc-color-border);
+  font-size: var(--hc-font-size-base);
+  color: var(--hc-color-text-secondary);
+}
+
+.hc-login__demo summary {
+  min-height: var(--hc-touch-min);
+  padding: var(--hc-space-2) 0;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.hc-login__demo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--hc-space-2);
+  margin-top: var(--hc-space-2);
+}
+
+.hc-login__demo-item {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--hc-space-2);
-  padding: var(--hc-space-4);
+  gap: 2px;
+  min-height: var(--hc-touch-min);
+  padding: var(--hc-space-2) var(--hc-space-3);
   border: 1px solid var(--hc-color-border);
-  border-radius: var(--hc-radius-lg);
+  border-radius: var(--hc-radius-md);
   background: var(--hc-color-bg-card);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
-.hc-login__card:hover {
+.hc-login__demo-item.is-active,
+.hc-login__demo-item:hover {
   border-color: var(--hc-color-primary);
-  box-shadow: var(--hc-shadow-card);
-  transform: translateY(-2px);
+  background: var(--hc-color-primary-soft);
 }
 
-.hc-login__role {
-  font-size: var(--hc-font-size-lg);
-  font-weight: 600;
+.hc-login__demo-role {
+  font-size: var(--hc-font-size-base);
   color: var(--hc-color-text-primary);
 }
 
-.hc-login__sub {
+.hc-login__demo-phone {
   font-size: var(--hc-font-size-sm);
   color: var(--hc-color-text-secondary);
-  line-height: 1.6;
-}
-
-.hc-login__tag {
-  margin-top: var(--hc-space-1);
-  padding: 2px 10px;
-  border-radius: var(--hc-radius-pill);
-  background: var(--hc-color-primary-soft);
-  color: var(--hc-color-primary);
-  font-size: var(--hc-font-size-xs);
 }
 </style>

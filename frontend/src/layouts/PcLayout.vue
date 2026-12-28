@@ -1,16 +1,26 @@
 <script setup>
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { logout } from '@/api/common/auth'
+import { clearAuth, getUser } from '@/utils/auth'
 
 const route = useRoute()
+const router = useRouter()
 const endTitle = computed(() => route.meta.endTitle || '运营与监管')
 const pageTitle = computed(() => route.meta.title || '')
+const user = getUser()
 
 // 侧边栏菜单由组长按 S3 子路由统一补充；成员C 新增页面后提需求合并
 const menus = [{ path: '/s3', title: '工作台' }]
 
-function clearRole() {
-  localStorage.removeItem('hc_role')
+async function handleLogout() {
+  try {
+    await logout()
+  } catch (e) {
+    // 网络异常不阻塞退出，仍清除本地登录态
+  }
+  clearAuth()
+  router.replace('/login')
 }
 </script>
 
@@ -22,7 +32,8 @@ function clearRole() {
         <span class="hc-pc-header__end">运营与监管端</span>
       </div>
       <div class="hc-pc-header__right">
-        <router-link class="hc-pc-header__link" to="/login" @click="clearRole">切换角色</router-link>
+        <span v-if="user" class="hc-pc-header__user">{{ user.name }}（{{ user.roleName }}）</span>
+        <button type="button" class="hc-pc-header__link" @click="handleLogout">退出登录</button>
       </div>
     </header>
 
@@ -89,9 +100,29 @@ function clearRole() {
   font-weight: 500;
 }
 
-.hc-pc-header__link {
+.hc-pc-header__right {
+  display: flex;
+  align-items: center;
+  gap: var(--hc-space-4);
+}
+
+.hc-pc-header__user {
   font-size: var(--hc-font-size-sm);
   color: var(--hc-color-text-secondary);
+}
+
+.hc-pc-header__link {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: var(--hc-font-size-sm);
+  color: var(--hc-color-text-secondary);
+  cursor: pointer;
+}
+
+.hc-pc-header__link:hover {
+  color: var(--hc-color-primary);
 }
 
 .hc-pc-body {

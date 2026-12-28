@@ -1,8 +1,11 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { logout } from '@/api/common/auth'
+import { clearAuth } from '@/utils/auth'
 
 const route = useRoute()
+const router = useRouter()
 const endTitle = computed(() => route.meta.endTitle || '居家养老')
 const nav = computed(() => route.meta.nav || [])
 const elder = computed(() => Boolean(route.meta.elder))
@@ -20,8 +23,14 @@ const shellClass = computed(() => ({
   'hc-elder-xl': elder.value && elderXl.value,
 }))
 
-function clearRole() {
-  localStorage.removeItem('hc_role')
+async function handleLogout() {
+  try {
+    await logout()
+  } catch (e) {
+    // 网络异常不阻塞退出，仍清除本地登录态
+  }
+  clearAuth()
+  router.replace('/login')
 }
 </script>
 
@@ -33,7 +42,7 @@ function clearRole() {
         <button v-if="elder" type="button" class="hc-mobile-header__btn" @click="elderXl = !elderXl">
           {{ elderXl ? '恢复大字' : '超大字体' }}
         </button>
-        <router-link class="hc-mobile-header__btn" to="/login" @click="clearRole">切换角色</router-link>
+        <button type="button" class="hc-mobile-header__btn" @click="handleLogout">退出登录</button>
       </div>
     </header>
 
