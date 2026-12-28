@@ -29,3 +29,4 @@ Thumbs.db
 .env.local
 .env.*.local
 *.local.yml
+backend/uploads/

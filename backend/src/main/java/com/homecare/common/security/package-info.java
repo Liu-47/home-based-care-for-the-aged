@@ -1,5 +1,6 @@
 /**
- * 公共鉴权与权限（负责人：组长）：JWT 签发与校验、角色菜单、机构/片区数据范围（行级隔离）。
- * 当前为占位包，由组长后续填充；三端只调用，不各自实现鉴权。
+ * 公共鉴权与权限（负责人：组长）：JWT 签发与校验（JwtUtils）、鉴权拦截器（AuthInterceptor）、
+ * 登录上下文（AuthContext）、角色菜单与权限点（RoleConfig）、机构级行数据范围（DataScope）、
+ * 验证码暂存（VerificationCodeStore）。三端只调用 AuthContext / DataScope，不各自实现鉴权。
  */
 package com.homecare.common.security;
