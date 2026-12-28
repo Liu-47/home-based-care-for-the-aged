@@ -5,7 +5,7 @@ MySQL 8，库名 `homecare`，字符集 `utf8mb4 / utf8mb4_0900_ai_ci`。字段�
 | 脚本 | 内容 | 状态 | 负责人 |
 | --- | --- | --- | --- |
 | `01_schema.sql` | 建库 + 25 张表 DDL（326 列，含表/列注释、索引、唯一约束、物理外键） | 已完成，已在 MySQL 8 实测 | 成员 C 主导维护，A / B 校对 |
-| `02_seed.sql` | 字典、角色权限、演示账号与演示业务数据 | 占位，待补充 | 成员 C 搭底，三端各自补充本端数据 |
+| `02_seed.sql` | 字典、角色编码、演示账号与演示业务数据 | 已完成，MySQL 8 验证通过 | 成员 C 搭底，三端各自补充本端数据 |
 
 ## 执行
 
@@ -15,6 +15,37 @@ mysql -u root -p < sql/02_seed.sql
 ```
 
 `01_schema.sql` 可重复执行（`CREATE DATABASE / TABLE IF NOT EXISTS`）；需要整体重建时先 `DROP DATABASE homecare;` 再执行。
+
+## 测试账号与使用说明
+
+仅在开发库运行，禁用真实短信与外呼。Windows 下可以在项目根目录运行 `mysql --default-character-set=utf8mb4 -u root -p`，登录后依次执行以下命令。已建表时可略过第一行。
+
+```sql
+SOURCE sql/01_schema.sql
+SOURCE sql/02_seed.sql
+SELECT dict_type, code, label FROM homecare.v_demo_dict ORDER BY dict_type, code;
+SELECT order_no, expect_slot, status_code FROM homecare.t_work_order WHERE id BETWEEN 101001 AND 101003;
+```
+
+账号采用手机号验证码登录，未配置固定密码或通用验证码。当前前端登录页仍为角色选择示例。角色编码保存在 `t_account.role_code`，菜单、鉴权和短信接口由应用层实现。
+
+| 手机号 | 角色 | 用途 |
+| --- | --- | --- |
+| 13900009001 | ELDER | 本人下单与确认 |
+| 13900009002 | FAMILY | 绑定同一长者，代下单与查询 |
+| 13900009003 | STAFF | 查看明日上午已接工单 |
+| 13900009004 | DISPATCH | 调度晴川护工，明日下午有空班 |
+| 13900009005 | ORG_ADMIN | 晴川机构管理 |
+| 13900009006 | COMMUNITY | 社区受理、回访和告警 |
+| 13900009007 | FINANCE | 上月结算和补贴清单 |
+| 13900009008 | REG | 监管抽查 |
+| 13900009009 | ADMIN | 系统运维 |
+| 13900009010 | ORG_ADMIN | 青禾机构，用于跨机构隔离测试 |
+
+- 字典视图提供角色、特殊标签、失能等级、服务类目、排班时段和订单状态共 40 项，编码为字符串。原有 25 张表结构保持不变。
+- 首次导入共 64 行。订单 101001 已结算，清洁 60 分钟，应付 60 元，补贴 42 元，自付 18 元。101002 已接单，101003 待受理。日期按导入时刻前 10 分钟所在日期生成。
+- 执行账号需有读取、写入、创建及替换视图、创建和调用及删除存储过程的权限。脚本保留名称 `v_demo_dict` 和 `sp_homecare_demo_seed_v1`。业务写入在同一事务内，冲突时回滚，外键检查保持开启。
+- 重跑会刷新字典视图。若机构 91001 的合同号为 `DEMO-HC-V1`，则跳过全批业务写入，保留联调修改，不滚动日期或修复手动删除的记录。
 
 ## 01_schema.sql 已落库的结构（开发速查）
 
